@@ -17,12 +17,23 @@ volte por ela: **botão direito na Capri → Primeiros passos**. Só o passo do 
 
 ### Chat (necessário, grátis)
 
+Ela conversa com a IA que você quiser: basta colar a **chave de API** dela. Estas duas são grátis:
+
+**Groq — recomendado** (o mais rápido, responde em menos de 1 segundo)
+
+1. Entre em <https://console.groq.com/keys> com a sua conta Google ou GitHub.
+2. Clique em **Create API Key**, dê um nome (por exemplo, Capri) e copie a chave (começa com `gsk_`).
+   Ela só aparece uma vez.
+
+**Gemini, do Google** (também grátis; às vezes demora quando está cheio)
+
 1. Entre em <https://aistudio.google.com/apikey> com a sua conta Google.
 2. Clique em **Create API key** (Criar chave de API) e copie a chave (começa com `AIza`).
-3. Na Capri, em **Primeiros passos**, cole a chave e clique em **Salvar e testar**.
 
-A chave é sua e fica guardada só no seu PC. Prefere sem conta e sem internet? Num PC bom, clique em
-**Usar no meu PC (Ollama)** e ela instala tudo.
+Na Capri, em **Primeiros passos**, cole a chave e clique em **Salvar e testar**: ela reconhece
+sozinha de qual IA é. Tem chave de outra IA (OpenAI, Mistral, DeepSeek, OpenRouter)? Clique em
+**Outra IA**. A chave é sua e fica guardada só no seu PC. Prefere sem conta e sem internet? Num PC
+bom, clique em **Usar no meu PC (Ollama)** e ela instala tudo.
 
 ### Spotify (opcional, precisa de Premium)
 
