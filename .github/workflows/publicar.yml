@@ -1,0 +1,62 @@
+# Publica uma versão da Capri sozinho.
+#
+# Quem gera a versão sobe os arquivos num branch "arquivos-vX.Y.Z", na pasta "vX.Y.Z":
+#   Capri-Setup-X.Y.Z.exe.parte0, parte1, ... (o instalador em pedaços de até 45 MB)
+#   latest.yml e Capri-Setup-X.Y.Z.exe.blockmap
+#   NOTAS.md (opcional: o texto da release)
+# Este robô junta os pedaços, confere o instalador com o latest.yml, publica a release vX.Y.Z
+# e apaga o branch. As Capris instaladas encontram a versão nova sozinhas.
+# Para parar: aba Actions → "Publicar versão" → Disable workflow.
+name: Publicar versão
+
+on:
+  push:
+    branches: ['arquivos-v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar-${{ github.ref_name }}
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Juntar, conferir e publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          V="${BRANCH#arquivos-v}"
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "nome de branch estranho: $BRANCH"; exit 1; }
+          D="v$V"
+          EXE="Capri-Setup-$V.exe"
+          [ -d "$D" ] || { echo "falta a pasta $D"; exit 1; }
+          [ -f "$D/$EXE.parte0" ] || { echo "falta $D/$EXE.parte0"; exit 1; }
+
+          : > "$EXE"
+          i=0
+          while [ -f "$D/$EXE.parte$i" ]; do cat "$D/$EXE.parte$i" >> "$EXE"; i=$((i + 1)); done
+          echo "juntei $i pedaços: $(stat -c %s "$EXE") bytes"
+
+          grep -qx "version: $V" "$D/latest.yml" || { echo "o latest.yml não é da versão $V"; exit 1; }
+          WANT="$(sed -n 's/^sha512: //p' "$D/latest.yml" | head -1)"
+          GOT="$(openssl dgst -sha512 -binary "$EXE" | base64 -w0)"
+          [ "$WANT" = "$GOT" ] || { echo "o instalador montado não bate com o latest.yml: nada publicado"; exit 1; }
+          echo "instalador conferido"
+
+          if gh release view "v$V" > /dev/null 2>&1; then
+            echo "a v$V já estava publicada"
+          else
+            NOTES="$D/NOTAS.md"
+            [ -f "$NOTES" ] || { echo "Capri $V. Quem já tem a Capri instalada recebe esta versão sozinho." > notas.txt; NOTES=notas.txt; }
+            gh release create "v$V" "$EXE" "$D/latest.yml" "$D/$EXE.blockmap" \
+              --target main --title "Capri $V" --notes-file "$NOTES"
+            echo "publicada: v$V"
+          fi
+
+          git push origin --delete "$BRANCH"
