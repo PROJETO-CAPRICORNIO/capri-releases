@@ -1,0 +1,8 @@
+version: 0.6.1
+files:
+  - url: Capri-Setup-0.6.1.exe
+    sha512: yMovxobNMCd1AhYaGkUuRj2xxQIX5E2xN7jubnrrGiybEVcnyvHOq/OFhxW3oKQ45qXpvep/mzrlgstS4+u4uA==
+    size: 137938347
+path: Capri-Setup-0.6.1.exe
+sha512: yMovxobNMCd1AhYaGkUuRj2xxQIX5E2xN7jubnrrGiybEVcnyvHOq/OFhxW3oKQ45qXpvep/mzrlgstS4+u4uA==
+releaseDate: '2026-12-10T03:28:16.015Z'
